@@ -115,7 +115,7 @@ All three spoof Google services internally. [ReVanced GmsCore](https://github.co
 ## Recent patch updates
 
 <!-- PATCH-UPDATES-START -->
-_Last checked: 2026-11-28_
+_Last checked: 2026-11-29_
 
 ### [Morphe v2.4.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.4.0)
 * **Disable DRC audio:** Disable the DRC version of the audio, and add "Disable loudness normalization" setting ([#5131](https://github.com/MorpheApp/morphe-patches/issues/5131))
@@ -127,13 +127,11 @@ _Last checked: 2026-11-28_
 * **Reddit - Glass navigation bar:** Add Frosted glass style ([#5282](https://github.com/MorpheApp/morphe-patches/issues/5282))
 * **Reddit - Hide post buttons:** "Hide Award button" also hides the Award button of comments
 
-### [De-ReVanced v1.6.4](https://github.com/RookieEnough/De-Vanced/releases/tag/v1.6.4)
-* **Messenger:** Add support for `586.0.0.55.92` ([#177](https://github.com/RookieEnough/De-Vanced/issues/177))
-* **Strava:** Fix `Overwrite media upload parameters` patch
+### [De-ReVanced v1.6.6](https://github.com/RookieEnough/De-Vanced/releases/tag/v1.6.6)
+* **Google Photos:** Hide "Uncertified device" dialog
 
-### [De-Vanced v1.6.4](https://github.com/RookieEnough/De-Vanced/releases/tag/v1.6.4)
-* **Messenger:** Add support for `586.0.0.55.92` ([#177](https://github.com/RookieEnough/De-Vanced/issues/177))
-* **Strava:** Fix `Overwrite media upload parameters` patch
+### [De-Vanced v1.6.6](https://github.com/RookieEnough/De-Vanced/releases/tag/v1.6.6)
+* **Google Photos:** Hide "Uncertified device" dialog
 
 ### [Piko v3.11.1](https://github.com/crimera/piko/releases/tag/v3.11.1)
 * **Instagram:** Replace Change version code patch with `Disable Play Store updates` ([#2278](https://github.com/crimera/piko/issues/2278))

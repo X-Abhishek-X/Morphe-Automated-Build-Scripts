@@ -115,17 +115,17 @@ All three spoof Google services internally. [ReVanced GmsCore](https://github.co
 ## Recent patch updates
 
 <!-- PATCH-UPDATES-START -->
-_Last checked: 2026-12-03_
+_Last checked: 2026-12-04_
 
-### [Morphe v2.4.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.4.0)
-* **Disable DRC audio:** Disable the DRC version of the audio, and add "Disable loudness normalization" setting ([#5131](https://github.com/MorpheApp/morphe-patches/issues/5131))
-* **GmsCore support:** Universal GNP / Chime push notification registration support ([#5145](https://github.com/MorpheApp/morphe-patches/issues/5145))
-* List contributors for all time, 6 months, 3 months
-* **Reddit - Copy text:** Make post titles selectable and keep collapsing comments ([#5237](https://github.com/MorpheApp/morphe-patches/issues/5237))
-* **Reddit - Customize post layout:** Add option to hide the view count ([#5286](https://github.com/MorpheApp/morphe-patches/issues/5286))
-* **Reddit - Glass navigation bar:** Add "Bar position" and "Show labels" settings ([#5339](https://github.com/MorpheApp/morphe-patches/issues/5339))
-* **Reddit - Glass navigation bar:** Add Frosted glass style ([#5282](https://github.com/MorpheApp/morphe-patches/issues/5282))
-* **Reddit - Hide post buttons:** "Hide Award button" also hides the Award button of comments
+### [Morphe v2.5.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.5.0)
+* Enable glass blur on Android 12 and 13 ([#5688](https://github.com/MorpheApp/morphe-patches/issues/5688))
+* **Reddit - AutoModerator comments:** Also hide bot and pinned moderator comments ([#5364](https://github.com/MorpheApp/morphe-patches/issues/5364))
+* **Reddit - Customize navigation bar:** Add option to show only the selected button's label ([#5597](https://github.com/MorpheApp/morphe-patches/issues/5597))
+* **Reddit - Customize navigation bar:** Add option to show the selected button's label beside its icon ([#5602](https://github.com/MorpheApp/morphe-patches/issues/5602))
+* **Reddit - Customize navigation bar:** Add Search tab, Glass tabs and top tabs size settings ([#5610](https://github.com/MorpheApp/morphe-patches/issues/5610))
+* **Reddit - Customize navigation bar:** Rename and regroup the navigation bar settings ([#5585](https://github.com/MorpheApp/morphe-patches/issues/5585))
+* **Reddit - Customize navigation bar:** Search button, Home tabs and selected button pill on tablets ([#5716](https://github.com/MorpheApp/morphe-patches/issues/5716))
+* **Reddit - Customize post layout:** Add options to hide the username, avatar, subreddit icon, mod badge and header of feed posts ([#5693](https://github.com/MorpheApp/morphe-patches/issues/5693))
 
 ### [De-ReVanced v1.6.6](https://github.com/RookieEnough/De-Vanced/releases/tag/v1.6.6)
 * **Google Photos:** Hide "Uncertified device" dialog

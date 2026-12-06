@@ -115,7 +115,7 @@ All three spoof Google services internally. [ReVanced GmsCore](https://github.co
 ## Recent patch updates
 
 <!-- PATCH-UPDATES-START -->
-_Last checked: 2026-12-05_
+_Last checked: 2026-12-06_
 
 ### [Morphe v2.5.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.5.0)
 * Enable glass blur on Android 12 and 13 ([#5688](https://github.com/MorpheApp/morphe-patches/issues/5688))
@@ -133,10 +133,15 @@ _Last checked: 2026-12-05_
 ### [De-Vanced v1.6.6](https://github.com/RookieEnough/De-Vanced/releases/tag/v1.6.6)
 * **Google Photos:** Hide "Uncertified device" dialog
 
-### [Piko v3.11.1](https://github.com/crimera/piko/releases/tag/v3.11.1)
-* **Instagram:** Replace Change version code patch with `Disable Play Store updates` ([#2278](https://github.com/crimera/piko/issues/2278))
-* **Instagram:** Spoof patched app signature to match original app ([#2281](https://github.com/crimera/piko/issues/2281))
-* **Instagram:** Remove `Disable analytics`, `Unlock employee options`, `Allow user network certificate`, `Disable telemetry`, `Unlock Plus benefits` patches
+### [Piko v3.12.0](https://github.com/crimera/piko/releases/tag/v3.12.0)
+* Declare NewX compatibility for "Disable Play Store updates" patch
+* **Disable Play Store updates:** Show original version code in crash logs
+* Ignore touches on a bottom sheet while it closes ([#2331](https://github.com/crimera/piko/issues/2331))
+* **Instagram:** Account for static shortcuts when publishing DM share targets
+* **Instagram:** Align patch dependencies and restore standalone DM features
+* **Instagram:** Hide inline download button on own stories
+* **Instagram:** Hide suggested accounts in notifications
+* **Instagram:** Hide the floating stories tray in the home feed
 
 ### hoo-dles
 _Could not fetch release info._

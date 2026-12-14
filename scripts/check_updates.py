@@ -8,6 +8,19 @@ REPO_PIKO        = "crimera/piko"
 REPO_HOODLES     = "https://codeberg.org/api/v1/repos/hoodles/morphe-patches"  # moved off GitHub (blocked 2026-11-18)
 STATE_FILE       = ".github/last_built_versions.json"
 
+# Extra single-purpose bundles (morphe-patches.software). Apps already built from another
+# source above keep that source; these only add apps not covered elsewhere.
+EXTRA_SOURCES = {
+    "hush_facebook":  "SysAdminDoc/Hushfacebook",
+    "hush_feed":      "SysAdminDoc/hushfeed",
+    "hush_pine":      "SysAdminDoc/HushPine",
+    "hush_pinterest": "SysAdminDoc/HushPinterest",
+    "hush_telegram":  "SysAdminDoc/HushTelegram",
+    "gboard_jw":      "jasonwu1994/Gboard-patches",
+    "pixelboard":     "Akshayykadam/PixelBoard",
+    "pixel_camera":   "Akshayykadam/Pixel-Camera",
+}
+
 APPS = {
     # ── Morphe native patches ──────────────────────────────────
     "youtube":        {"package": "com.google.android.youtube",               "slug": "youtube",              "source": "morphe"},
@@ -66,6 +79,17 @@ APPS = {
     "proton_vpn":     {"package": "ch.protonvpn.android",                     "slug": "protonvpn",            "source": "hoodles"},
     "windy":          {"package": "com.windyty.android",                      "slug": "windy",                "source": "hoodles"},
     "sofascore":      {"package": "com.sofascore.results",                    "slug": "sofascore",            "source": "hoodles"},
+    # ── Extra bundles (EXTRA_SOURCES) ──────────────────────────
+    "facebook_lite":  {"package": "com.facebook.lite",                        "slug": "facebook-lite",        "source": "hush_facebook"},
+    "tiktok_lite":    {"package": "com.zhiliaoapp.musically.go",              "slug": "tiktok-lite",          "source": "hush_feed"},
+    "pine":           {"package": "com.ss.android.ttmd.video",                "slug": "pine",                 "source": "hush_pine"},
+    "pinterest":      {"package": "com.pinterest",                            "slug": "pinterest",            "source": "hush_pinterest"},
+    "telegram":       {"package": "org.telegram.messenger",                   "slug": "telegram",             "source": "hush_telegram"},
+    "telegram_web":   {"package": "org.telegram.messenger.web",               "slug": "telegram-web",         "source": "hush_telegram"},
+    "plus_messenger": {"package": "org.telegram.plus",                        "slug": "plus-messenger",       "source": "hush_telegram"},
+    "gboard":         {"package": "com.google.android.inputmethod.latin",     "slug": "gboard",               "source": "gboard_jw"},
+    "gboard_pixelboard": {"package": "com.google.android.inputmethod.latin",  "slug": "gboard",               "source": "pixelboard"},
+    "pixel_camera":   {"package": "com.google.android.GoogleCamera",          "slug": "google-camera",        "source": "pixel_camera"},
 }
 
 def get_latest_release(repo, include_prerelease=False):
@@ -277,6 +301,18 @@ def main():
         "piko":        piko_mpp["name"],
         "hoodles":     hoodles_mpp["name"]
     }
+    extra_tags = {}
+    for src, repo in EXTRA_SOURCES.items():
+        rel = get_latest_release(repo)
+        mpp = next((a for a in rel["assets"] if a["name"].endswith(".mpp")), None)
+        if not mpp:
+            print(f"ERROR: No .mpp asset found for {repo}")
+            sys.exit(1)
+        print(f"{src + ':':<18}{rel['tag_name']} ({mpp['name']})")
+        if not os.path.exists(mpp["name"]):
+            download_file(mpp["browser_download_url"], mpp["name"])
+        source_to_mpp[src] = mpp["name"]
+        extra_tags[src] = rel["tag_name"]
 
     # ── Manual build ───────────────────────────────────────────
     if manual_app and manual_app != "all":
@@ -309,6 +345,7 @@ def main():
             "slug":    info["slug"],
             "version": version,
             "source":  info["source"],
+            "mpp":     source_to_mpp[info["source"]],
         }]
 
         set_output("any_needs_build",  "true")
@@ -334,6 +371,7 @@ def main():
         "cli_tag": cli_tag, "morphe_tag": mor_tag,
         "de_revanced_tag": drvr_tag, "de_vanced_tag": dvcd_tag,
         "piko_tag": piko_tag, "hoodles_tag": hoodles_tag,
+        **{f"{s}_tag": t for s, t in extra_tags.items()},
     }
 
     apps_to_build = []
@@ -358,7 +396,7 @@ def main():
             "de_vanced":   last.get("de_vanced_tag")   != dvcd_tag,
             "piko":        last.get("piko_tag")         != piko_tag,
             "hoodles":     last.get("hoodles_tag")      != hoodles_tag,
-        }[info["source"]]
+        }.get(info["source"], last.get(f"{info['source']}_tag") != extra_tags.get(info["source"]))
 
         needs = bool(latest) and (force_all or last.get(key) != latest or patch_changed)
         if needs:
@@ -369,6 +407,7 @@ def main():
                 "slug":    info["slug"],
                 "version": latest,
                 "source":  info["source"],
+                "mpp":     source_to_mpp[info["source"]],
             })
             reason = "forced" if force_all else "rebuild"
             print(f"  OK {key} -> {latest} ({reason})")
@@ -395,12 +434,12 @@ def main():
     set_output("target_arch",      target_arch)
 
     if not os.getenv("SKIP_CLEANUP"):
-        for asset in [cli_jar, mor_mpp, drvr_mpp, dvcd_mpp, piko_mpp, hoodles_mpp]:
-            if os.path.exists(asset["name"]):
+        for name in [cli_jar["name"]] + list(source_to_mpp.values()):
+            if os.path.exists(name):
                 try:
-                    os.remove(asset["name"])
+                    os.remove(name)
                 except Exception as e:
-                    print(f"Warning: could not clean up {asset['name']}: {e}")
+                    print(f"Warning: could not clean up {name}: {e}")
 
 if __name__ == "__main__":
     main()

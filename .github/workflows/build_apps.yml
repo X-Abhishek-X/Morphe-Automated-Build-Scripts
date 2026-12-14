@@ -68,6 +68,16 @@ on:
           - proton_vpn
           - windy
           - sofascore
+          - facebook_lite
+          - tiktok_lite
+          - pine
+          - pinterest
+          - telegram
+          - telegram_web
+          - plus_messenger
+          - gboard
+          - gboard_pixelboard
+          - pixel_camera
       version_override:
         description: "Force a specific version (e.g. 19.16.39) — leave empty for latest supported"
         required: false
@@ -222,8 +232,8 @@ jobs:
           echo "$APPS_JSON" | python3 -c "
           import json, sys
           for a in json.load(sys.stdin):
-              print(a['key'], a['package'], a['version'], a['source'])
-          " | while read KEY PKG VER SRC; do
+              print(a['key'], a['package'], a['version'], a['source'], a.get('mpp', ''))
+          " | while read KEY PKG VER SRC MPP; do
             echo ""
             echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
             echo "  ▶ $KEY  v$VER  [arch: ${TARGET_ARCH}]"
@@ -361,6 +371,7 @@ jobs:
               de_vanced)    PATCH_FILE="$DVMPP" ;;
               piko)         PATCH_FILE="$PMPP"  ;;
               hoodles)      PATCH_FILE="$HMPP"  ;;
+              *)            PATCH_FILE="./$MPP" ;;
             esac
 
             EXTRA_FLAGS=()

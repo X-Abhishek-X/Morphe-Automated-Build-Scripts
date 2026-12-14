@@ -5,6 +5,7 @@ REPO_MORPHE      = "MorpheApp/morphe-patches"
 REPO_DE_REVANCED = "RookieEnough/De-ReVanced"
 REPO_DE_VANCED   = "RookieEnough/De-Vanced"
 REPO_PIKO        = "crimera/piko"
+REPO_HOODLES     = "https://codeberg.org/api/v1/repos/hoodles/morphe-patches"  # moved off GitHub (blocked 2026-11-18)
 STATE_FILE       = ".github/last_built_versions.json"
 
 APPS = {
@@ -48,12 +49,29 @@ APPS = {
     # ── Piko patches ───────────────────────────────────────────
     "twitter":        {"package": "com.twitter.android",                      "slug": "twitter-x",            "source": "piko"},
     "instagram":      {"package": "com.instagram.android",                    "slug": "instagram",            "source": "piko"},
+    # ── hoo-dles patches ───────────────────────────────────────
+    "adguard":        {"package": "com.adguard.android",                      "slug": "adguard",              "source": "hoodles"},
+    "prime_video":    {"package": "com.amazon.avod.thirdpartyclient",         "slug": "amazon-prime-video",   "source": "hoodles"},
+    "duolingo":       {"package": "com.duolingo",                             "slug": "duolingo",             "source": "hoodles"},
+    "myfitnesspal":   {"package": "com.myfitnesspal.android",                 "slug": "myfitnesspal",         "source": "hoodles"},
+    "nova_launcher":  {"package": "com.teslacoilsw.launcher",                 "slug": "nova-launcher",        "source": "hoodles"},
+    "solid_explorer": {"package": "pl.solidexplorer2",                        "slug": "solid-explorer",       "source": "hoodles"},
+    "xodo_pdf":       {"package": "com.xodo.pdf.reader",                      "slug": "xodo-pdf",             "source": "hoodles"},
+    "ibis_paint":     {"package": "jp.ne.ibis.ibispaintx.app",                "slug": "ibis-paint-x",         "source": "hoodles"},
+    "wps_office":     {"package": "cn.wps.moffice_eng",                       "slug": "wps-office",           "source": "hoodles"},
+    "camscanner":     {"package": "com.intsig.camscanner",                    "slug": "camscanner",           "source": "hoodles"},
+    "fotmob":         {"package": "com.mobilefootie.wc2010",                  "slug": "fotmob",               "source": "hoodles"},
+    "pandora":        {"package": "com.pandora.android",                      "slug": "pandora",              "source": "hoodles"},
+    "podcast_addict": {"package": "com.bambuna.podcastaddict",                "slug": "podcast-addict",       "source": "hoodles"},
+    "proton_vpn":     {"package": "ch.protonvpn.android",                     "slug": "protonvpn",            "source": "hoodles"},
+    "windy":          {"package": "com.windyty.android",                      "slug": "windy",                "source": "hoodles"},
+    "sofascore":      {"package": "com.sofascore.results",                    "slug": "sofascore",            "source": "hoodles"},
 }
 
 def get_latest_release(repo, include_prerelease=False):
     headers = {"Accept": "application/vnd.github.v3+json"}
     token = os.environ.get("GITHUB_TOKEN")
-    if token:
+    if token and not repo.startswith("https://"):
         headers["Authorization"] = f"token {token}"
     if include_prerelease:
         # /releases/latest skips pre-releases; list all and pick newest with a .mpp asset,
@@ -71,7 +89,7 @@ def get_latest_release(repo, include_prerelease=False):
             raise ValueError(f"No release with .mpp asset found for {repo}")
         chosen["_used_prerelease"] = chosen["prerelease"]
         return chosen
-    url = f"https://api.github.com/repos/{repo}/releases/latest"
+    url = f"{repo}/releases/latest" if repo.startswith("https://") else f"https://api.github.com/repos/{repo}/releases/latest"
     r = requests.get(url, headers=headers)
     r.raise_for_status()
     rel = r.json()
@@ -82,7 +100,7 @@ def download_file(url, filename):
     print(f"  Downloading {filename}...")
     headers = {"Accept": "application/octet-stream"}
     token = os.environ.get("GITHUB_TOKEN")
-    if token:
+    if token and url.startswith("https://github.com/"):  # never send the GitHub token to other hosts
         headers["Authorization"] = f"token {token}"
     with requests.get(url, stream=True, headers=headers, allow_redirects=True) as r:
         r.raise_for_status()
@@ -218,22 +236,25 @@ def main():
     drvr_rel    = get_latest_release(REPO_DE_REVANCED)
     dvcd_rel    = get_latest_release(REPO_DE_VANCED)
     piko_rel    = get_latest_release(REPO_PIKO, include_prerelease=True)
+    hoodles_rel = get_latest_release(REPO_HOODLES)
 
     cli_tag     = cli_rel["tag_name"]
     mor_tag     = mor_rel["tag_name"]
     drvr_tag    = drvr_rel["tag_name"]
     dvcd_tag    = dvcd_rel["tag_name"]
     piko_tag    = piko_rel["tag_name"] + (" (pre-release)" if piko_rel.get("_used_prerelease") else "")
+    hoodles_tag = hoodles_rel["tag_name"]
 
     cli_jar     = next((a for a in cli_rel["assets"]     if a["name"].endswith(".jar")), None)
     mor_mpp     = next((a for a in mor_rel["assets"]     if a["name"].endswith(".mpp")), None)
     drvr_mpp    = next((a for a in drvr_rel["assets"]    if a["name"].endswith(".mpp")), None)
     dvcd_mpp    = next((a for a in dvcd_rel["assets"]    if a["name"].endswith(".mpp")), None)
     piko_mpp    = next((a for a in piko_rel["assets"]    if a["name"].endswith(".mpp")), None)
+    hoodles_mpp = next((a for a in hoodles_rel["assets"] if a["name"].endswith(".mpp")), None)
 
     for label, asset in [("CLI jar", cli_jar), ("Morphe mpp", mor_mpp),
                          ("De-ReVanced mpp", drvr_mpp), ("De-Vanced mpp", dvcd_mpp),
-                         ("Piko mpp", piko_mpp)]:
+                         ("Piko mpp", piko_mpp), ("hoo-dles mpp", hoodles_mpp)]:
         if not asset:
             print(f"ERROR: No asset found for {label}")
             sys.exit(1)
@@ -243,8 +264,9 @@ def main():
     print(f"De-ReVanced:      {drvr_tag} ({drvr_mpp['name']})")
     print(f"De-Vanced:        {dvcd_tag} ({dvcd_mpp['name']})")
     print(f"Piko:             {piko_tag} ({piko_mpp['name']})")
+    print(f"hoo-dles:         {hoodles_tag} ({hoodles_mpp['name']})")
 
-    for asset in [cli_jar, mor_mpp, drvr_mpp, dvcd_mpp, piko_mpp]:
+    for asset in [cli_jar, mor_mpp, drvr_mpp, dvcd_mpp, piko_mpp, hoodles_mpp]:
         if not os.path.exists(asset["name"]):
             download_file(asset["browser_download_url"], asset["name"])
 
@@ -253,6 +275,7 @@ def main():
         "de_revanced": drvr_mpp["name"],
         "de_vanced":   dvcd_mpp["name"],
         "piko":        piko_mpp["name"],
+        "hoodles":     hoodles_mpp["name"]
     }
 
     # ── Manual build ───────────────────────────────────────────
@@ -294,11 +317,13 @@ def main():
         set_output("de_revanced_tag",  drvr_tag)
         set_output("de_vanced_tag",    dvcd_tag)
         set_output("piko_tag",         piko_tag)
+        set_output("hoodles_tag",      hoodles_tag)
         set_output("cli_tag",          cli_tag)
         set_output("morphe_mpp",       mor_mpp["name"])
         set_output("de_revanced_mpp",  drvr_mpp["name"])
         set_output("de_vanced_mpp",    dvcd_mpp["name"])
         set_output("piko_mpp",         piko_mpp["name"])
+        set_output("hoodles_mpp",      hoodles_mpp["name"])
         set_output("cli_jar",          cli_jar["name"])
         set_output("target_arch",      target_arch)
         return
@@ -308,7 +333,7 @@ def main():
     current = {
         "cli_tag": cli_tag, "morphe_tag": mor_tag,
         "de_revanced_tag": drvr_tag, "de_vanced_tag": dvcd_tag,
-        "piko_tag": piko_tag,
+        "piko_tag": piko_tag, "hoodles_tag": hoodles_tag,
     }
 
     apps_to_build = []
@@ -332,6 +357,7 @@ def main():
             "de_revanced": last.get("de_revanced_tag") != drvr_tag,
             "de_vanced":   last.get("de_vanced_tag")   != dvcd_tag,
             "piko":        last.get("piko_tag")         != piko_tag,
+            "hoodles":     last.get("hoodles_tag")      != hoodles_tag,
         }[info["source"]]
 
         needs = bool(latest) and (force_all or last.get(key) != latest or patch_changed)
@@ -358,16 +384,18 @@ def main():
     set_output("de_revanced_tag",  drvr_tag)
     set_output("de_vanced_tag",    dvcd_tag)
     set_output("piko_tag",         piko_tag)
+    set_output("hoodles_tag",      hoodles_tag)
     set_output("cli_tag",          cli_tag)
     set_output("morphe_mpp",       mor_mpp["name"])
     set_output("de_revanced_mpp",  drvr_mpp["name"])
     set_output("de_vanced_mpp",    dvcd_mpp["name"])
     set_output("piko_mpp",         piko_mpp["name"])
+    set_output("hoodles_mpp",      hoodles_mpp["name"])
     set_output("cli_jar",          cli_jar["name"])
     set_output("target_arch",      target_arch)
 
     if not os.getenv("SKIP_CLEANUP"):
-        for asset in [cli_jar, mor_mpp, drvr_mpp, dvcd_mpp, piko_mpp]:
+        for asset in [cli_jar, mor_mpp, drvr_mpp, dvcd_mpp, piko_mpp, hoodles_mpp]:
             if os.path.exists(asset["name"]):
                 try:
                     os.remove(asset["name"])

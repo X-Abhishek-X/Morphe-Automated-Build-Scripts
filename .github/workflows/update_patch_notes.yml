@@ -23,6 +23,14 @@ jobs:
           import subprocess, json, re, datetime
 
           def gh_release(repo):
+              if repo.startswith("https://"):
+                  import urllib.request
+                  try:
+                      with urllib.request.urlopen(f"{repo}/releases/latest", timeout=20) as r:
+                          d = json.load(r)
+                      return {"tag": d["tag_name"], "body": d.get("body"), "url": d["html_url"]}
+                  except Exception:
+                      return None
               result = subprocess.run(
                   ["gh", "api", f"repos/{repo}/releases/latest",
                    "--jq", "{tag: .tag_name, body: .body, url: .html_url}"],
@@ -37,7 +45,7 @@ jobs:
               ("De-ReVanced", "RookieEnough/De-ReVanced",        "https://github.com/RookieEnough/De-ReVanced"),
               ("De-Vanced",   "RookieEnough/De-Vanced",          "https://github.com/RookieEnough/De-Vanced"),
               ("Piko",        "crimera/piko",                    "https://github.com/crimera/piko"),
-              ("hoo-dles",    "hoo-dles/morphe-patches",         "https://github.com/hoo-dles/morphe-patches"),
+              ("hoo-dles",    "https://codeberg.org/api/v1/repos/hoodles/morphe-patches", "https://codeberg.org/hoodles/morphe-patches"),
           ]
 
           def extract_bullets(body, max_lines=8):

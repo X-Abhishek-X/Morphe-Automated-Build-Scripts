@@ -445,8 +445,10 @@ jobs:
                 # failing here reproduces "package appears to be invalid" on
                 # a real device with zero visibility from the build log alone.
                 POST_OK=1
-                if ! apksigner verify "$OUT" &>/dev/null; then
-                  echo "::warning::$KEY v${VER} — final signed APK failed apksigner verify"
+                # --min-sdk-version 24: Morphe signs v2/v3 only; without this, apksigner also
+                # demands a v1 (JAR) signature for apps with minSdk < 24 (pre-Android 7).
+                if ! SIGN_ERR=$(apksigner verify --min-sdk-version 24 "$OUT" 2>&1); then
+                  echo "::warning::$KEY v${VER} — final signed APK failed apksigner verify: $(echo "$SIGN_ERR" | grep -m2 -E 'ERROR|DOES NOT' | tr '\n' ' ')"
                   POST_OK=0
                 elif ! aapt dump badging "$OUT" &>/dev/null; then
                   echo "::warning::$KEY v${VER} — final APK manifest failed to parse (aapt dump badging)"

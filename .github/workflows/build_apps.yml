@@ -232,8 +232,8 @@ jobs:
           echo "$APPS_JSON" | python3 -c "
           import json, sys
           for a in json.load(sys.stdin):
-              print(a['key'], a['package'], a['version'], a['source'], a.get('mpp', ''))
-          " | while read KEY PKG VER SRC MPP; do
+              print(a['key'], a['package'], a['version'], a['source'], a.get('mpp', ''), ','.join(a.get('versions') or []) or '-')
+          " | while read KEY PKG VER SRC MPP COMPAT; do
             echo ""
             echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
             echo "  ▶ $KEY  v$VER  [arch: ${TARGET_ARCH}]"
@@ -291,17 +291,35 @@ jobs:
               fi
             fi
 
-            # Source 4: APKPure version-free (for apps where exact version is not indexed)
+            # Source 4: exact version missing on APKPure. If the patches pin versions, take the
+            # newest patch-compatible version APKPure still carries (never an incompatible
+            # "latest", which patches 0 patches). Unpinned apps may take APKPure latest.
             if [ -z "$APK_FILE" ] || [ ! -s "$APK_FILE" ]; then
               if [ "$VER" != "apkpure-latest" ]; then
-                echo "  Trying APKPure without version pin..."
                 rm -f "${PKG}"*.apk "${PKG}"*.xapk 2>/dev/null || true
-                apkeep -a "${PKG}" -d apk-pure -o 'acknowledge_dangers=true' . 2>&1 || true
+                if [ "$COMPAT" != "-" ]; then
+                  AVAIL=$(apkeep -l -a "${PKG}" -d apk-pure 2>/dev/null | grep '^|' | tr -d '| ' | tr ',' '\n')
+                  ALT=$(python3 -c "
+          import sys,re
+          key=lambda v:[int(x) if x.isdigit() else x for x in re.split(r'[.-]',v)]
+          a=set(sys.argv[1].split()); c=[v for v in sys.argv[2].split(',') if v in a]
+          print(max(c,key=key) if c else '')" "$AVAIL" "$COMPAT")
+                  if [ -n "$ALT" ]; then
+                    echo "  ${VER} not on APKPure — using newest compatible version it has: ${ALT}"
+                    apkeep -a "${PKG}@${ALT}" -d apk-pure -o 'acknowledge_dangers=true' . 2>&1 || true
+                    VER="$ALT"
+                  else
+                    echo "  APKPure has no patch-compatible version of ${PKG} (wanted one of: ${COMPAT:0:200})"
+                  fi
+                else
+                  echo "  Trying APKPure without version pin (patches are version-unconstrained)..."
+                  apkeep -a "${PKG}" -d apk-pure -o 'acknowledge_dangers=true' . 2>&1 || true
+                fi
                 CANDIDATE=$(find . -maxdepth 1 \( -name "${PKG}*.apk" -o -name "${PKG}*.xapk" \) | head -1)
                 if [ -n "$CANDIDATE" ] && [ -s "$CANDIDATE" ]; then
                   APK_FILE="$CANDIDATE"
-                  APK_SOURCE="APKPure-latest"
-                  echo "  APKPure latest: $APK_FILE ($(du -h "$APK_FILE" | cut -f1))"
+                  APK_SOURCE="APKPure"
+                  echo "  APKPure: $APK_FILE ($(du -h "$APK_FILE" | cut -f1))"
                 fi
               fi
             fi

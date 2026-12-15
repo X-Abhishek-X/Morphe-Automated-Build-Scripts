@@ -15,5 +15,7 @@
   "com.facebook.orca": "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1",
   "com.google.android.apps.magazines": "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83",
   "ch.protonmail.android": "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853",
-  "jp.pxv.android": "e9408c92d2d2eaa8e37f32cc065111c8cef1f926e753f5842b772c49f996d9fb"
+  "jp.pxv.android": "e9408c92d2d2eaa8e37f32cc065111c8cef1f926e753f5842b772c49f996d9fb",
+  "com.facebook.lite": "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1",
+  "org.telegram.messenger.web": "49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1"
 }

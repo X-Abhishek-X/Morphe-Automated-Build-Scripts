@@ -322,6 +322,7 @@ def main():
             print(f"ERROR: Unknown app '{manual_app}'. Valid keys: {', '.join(APPS)}")
             sys.exit(1)
 
+        versions = []
         if manual_ver:
             version = manual_ver
             print(f"  Using forced version: {version}")
@@ -346,6 +347,7 @@ def main():
             "version": version,
             "source":  info["source"],
             "mpp":     source_to_mpp[info["source"]],
+            "versions": versions,
         }]
 
         set_output("any_needs_build",  "true")
@@ -408,6 +410,7 @@ def main():
                 "version": latest,
                 "source":  info["source"],
                 "mpp":     source_to_mpp[info["source"]],
+                "versions": versions,
             })
             reason = "forced" if force_all else "rebuild"
             print(f"  OK {key} -> {latest} ({reason})")

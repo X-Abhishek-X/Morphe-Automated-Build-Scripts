@@ -412,14 +412,25 @@ jobs:
             TMP_OUT="dist/.tmp_${KEY}.apk"
             rm -f "$TMP_OUT"
             echo "  Patching -> $TMP_OUT (using patches from source: $SRC)"
-            if java -jar "$CLI" patch \
+            java -jar "$CLI" patch \
                 --continue-on-error \
                 --keystore=morphe.keystore \
                 -p "$PATCH_FILE" \
                 "${EXTRA_FLAGS[@]}" \
                 "${STRIP_FLAGS[@]}" \
                 -o "$TMP_OUT" \
-                "$APK_FILE"; then
+                "$APK_FILE" 2>&1 | tee patch_output.log
+            PATCH_RC=${PIPESTATUS[0]}
+            # The CLI exits 0 even when every patch was skipped as incompatible (e.g. the
+            # mirror's build has a versionCode the patches don't list). That output is just
+            # the stock app re-signed — never publish it as a "patched" build.
+            if [ "$PATCH_RC" = "0" ] && grep -q "Applying 0 patches" patch_output.log; then
+              echo "::warning::$KEY v${VER} — 0 patches applied (all incompatible with this APK build); not publishing an unpatched APK"
+              printf "| %s | \`%s\` | %s | ❌ 0 patches applied |\n" "$KEY" "$VER" "$APK_SOURCE" >> "$SUMMARY_FILE"
+              rm -f "$TMP_OUT" "$APK_FILE" "$XAPK_EXTRACTED"
+              continue
+            fi
+            if [ "$PATCH_RC" = "0" ]; then
 
               # Ground-truth ABI check on the actual patched output. Source-site
               # "universal" labels (APKPure/Uptodown) often just mean "arch not

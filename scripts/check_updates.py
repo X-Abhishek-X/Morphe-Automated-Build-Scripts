@@ -146,6 +146,12 @@ def _is_versioncode_float(v):
     parts = str(v).split(".")
     return len(parts) == 2 and len(parts[1]) >= 9
 
+def _clean_version(v):
+    # Entries like "88600 (8.8.6)" carry a versionCode plus versionName; keep the dotted
+    # versionName. A space left in would shift every field the build step reads after it.
+    toks = re.findall(r"[\w.+-]+", v.strip().lstrip("-"))
+    return next((t for t in toks if "." in t), toks[0] if toks else "")
+
 def get_compatible_versions(cli_jar, mpp_files, package_name):
     cmd = ["java", "-jar", cli_jar, "list-patches"]
     for f in mpp_files:
@@ -176,11 +182,11 @@ def get_compatible_versions(cli_jar, mpp_files, package_name):
             inline = s.split(":", 1)[1].strip()
             if in_versions and inline and inline.lower() not in ("any", "none"):
                 for v in inline.split(","):
-                    v = v.strip().lstrip("-").strip()
+                    v = _clean_version(v)
                     if v: all_versions.add(v)
             continue
         if in_versions and re.match(r"^[\d.]", s):
-            all_versions.add(s.lstrip("-").strip())
+            all_versions.add(_clean_version(s))
         elif in_versions and ":" in s:
             in_versions = False
     usable = [v for v in all_versions if not _is_versioncode_float(v)]

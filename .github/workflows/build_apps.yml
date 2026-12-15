@@ -279,9 +279,9 @@ jobs:
               rm -f "${PKG}"*.apk "${PKG}"*.xapk 2>/dev/null || true
               if [ "$VER" = "apkpure-latest" ] || [[ "$VER" =~ ^[0-9]+\.[0-9]{9,}$ ]]; then
                 echo "  (no version pin - downloading latest from APKPure)"
-                apkeep -a "${PKG}" -d apk-pure . 2>&1 || true
+                apkeep -a "${PKG}" -d apk-pure -o 'acknowledge_dangers=true' . 2>&1 || true
               else
-                apkeep -a "${PKG}@${VER}" -d apk-pure . 2>&1 || true
+                apkeep -a "${PKG}@${VER}" -d apk-pure -o 'acknowledge_dangers=true' . 2>&1 || true
               fi
               CANDIDATE=$(find . -maxdepth 1 \( -name "${PKG}*.apk" -o -name "${PKG}*.xapk" \) | head -1)
               if [ -n "$CANDIDATE" ] && [ -s "$CANDIDATE" ]; then
@@ -296,7 +296,7 @@ jobs:
               if [ "$VER" != "apkpure-latest" ]; then
                 echo "  Trying APKPure without version pin..."
                 rm -f "${PKG}"*.apk "${PKG}"*.xapk 2>/dev/null || true
-                apkeep -a "${PKG}" -d apk-pure . 2>&1 || true
+                apkeep -a "${PKG}" -d apk-pure -o 'acknowledge_dangers=true' . 2>&1 || true
                 CANDIDATE=$(find . -maxdepth 1 \( -name "${PKG}*.apk" -o -name "${PKG}*.xapk" \) | head -1)
                 if [ -n "$CANDIDATE" ] && [ -s "$CANDIDATE" ]; then
                   APK_FILE="$CANDIDATE"

@@ -115,17 +115,17 @@ All three spoof Google services internally. [ReVanced GmsCore](https://github.co
 ## Recent patch updates
 
 <!-- PATCH-UPDATES-START -->
-_Last checked: 2026-12-13_
+_Last checked: 2026-12-15_
 
-### [Morphe v2.5.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.5.0)
-* Enable glass blur on Android 12 and 13 ([#5688](https://github.com/MorpheApp/morphe-patches/issues/5688))
-* **Reddit - AutoModerator comments:** Also hide bot and pinned moderator comments ([#5364](https://github.com/MorpheApp/morphe-patches/issues/5364))
-* **Reddit - Customize navigation bar:** Add option to show only the selected button's label ([#5597](https://github.com/MorpheApp/morphe-patches/issues/5597))
-* **Reddit - Customize navigation bar:** Add option to show the selected button's label beside its icon ([#5602](https://github.com/MorpheApp/morphe-patches/issues/5602))
-* **Reddit - Customize navigation bar:** Add Search tab, Glass tabs and top tabs size settings ([#5610](https://github.com/MorpheApp/morphe-patches/issues/5610))
-* **Reddit - Customize navigation bar:** Rename and regroup the navigation bar settings ([#5585](https://github.com/MorpheApp/morphe-patches/issues/5585))
-* **Reddit - Customize navigation bar:** Search button, Home tabs and selected button pill on tablets ([#5716](https://github.com/MorpheApp/morphe-patches/issues/5716))
-* **Reddit - Customize post layout:** Add options to hide the username, avatar, subreddit icon, mod badge and header of feed posts ([#5693](https://github.com/MorpheApp/morphe-patches/issues/5693))
+### [Morphe v2.6.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.6.0)
+* **GmsCore support:** Add "Sign in to Google apps" setting ([#6189](https://github.com/MorpheApp/morphe-patches/issues/6189))
+* **GmsCore support:** Open the MicroG updater to update MicroG
+* **Reddit - Custom Feeds sidebar row:** Show Custom Feeds as a collapsible section with your custom feeds ([#5808](https://github.com/MorpheApp/morphe-patches/issues/5808))
+* **Reddit - Customize navigation bar:** Add Search button side setting ([#6065](https://github.com/MorpheApp/morphe-patches/issues/6065))
+* **Reddit - Customize navigation bar:** Up-to-date presets, HarmonyOS preset and My preset ([#6027](https://github.com/MorpheApp/morphe-patches/issues/6027))
+* **Reddit - Feed auto-scroll:** Play/pause button in the navigation bar ([#6165](https://github.com/MorpheApp/morphe-patches/issues/6165))
+* **Reddit - Glass navigation bar:** Add Shine, Readability, Grain, Refraction and Sliding selection ([#5907](https://github.com/MorpheApp/morphe-patches/issues/5907))
+* **Reddit - Hide comment flairs and badges:** Add option to hide user avatars in comments ([#6070](https://github.com/MorpheApp/morphe-patches/issues/6070))
 
 ### [De-ReVanced v1.6.6](https://github.com/RookieEnough/De-Vanced/releases/tag/v1.6.6)
 * **Google Photos:** Hide "Uncertified device" dialog
@@ -143,8 +143,9 @@ _Last checked: 2026-12-13_
 * **Instagram:** Hide suggested accounts in notifications
 * **Instagram:** Hide the floating stories tray in the home feed
 
-### hoo-dles
-_Could not fetch release info._
+### [hoo-dles v1.47.1](https://codeberg.org/hoodles/morphe-patches/releases/tag/v1.47.1)
+* Fix transitive `slf4j` dependency exclusion causing issues with new JVM patcher
+* **Lyfta:** Spoof install source
 
 <!-- PATCH-UPDATES-END -->
 

@@ -115,7 +115,7 @@ All three spoof Google services internally. [ReVanced GmsCore](https://github.co
 ## Recent patch updates
 
 <!-- PATCH-UPDATES-START -->
-_Last checked: 2026-12-15_
+_Last checked: 2026-12-16_
 
 ### [Morphe v2.6.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.6.0)
 * **GmsCore support:** Add "Sign in to Google apps" setting ([#6189](https://github.com/MorpheApp/morphe-patches/issues/6189))
